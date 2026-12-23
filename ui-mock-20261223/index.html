@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TEPCO-app 画面見直しモック（2026-12-23）</title>
+<title>TEPCO-app 画面見直しモック 修正版</title>
+<meta name="claude:search" content="電気料金シミュレーターと月次レポート画面のモックアップです。試算画面、月次レポートのホーム、データ取込の3画面を、スマホ幅とiPad幅で切り替えて見られます。数字と施設名はすべてダミーで、初版から直した点に目印が付いています。">
 <style>
+
   * { box-sizing: border-box; }
   body { margin:0; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background:#26314a; color:#17243b; }
   /* ===== モック操作バー（アプリ外） ===== */
@@ -126,12 +128,75 @@
   .mode-tabs button.on { background:#17243b; color:#fff; border-color:#17243b; font-weight:700; }
   .destbar { margin:0 12px 12px; background:#f3f6fb; border:1px solid #d7e0ec; border-radius:10px; padding:9px 12px; font-size:13px; color:#334155; }
   .mock-tag { position:absolute; top:8px; right:10px; background:#fef3c7; color:#92400e; font-size:11px; border-radius:999px; padding:2px 9px; z-index:40; }
+/* ===== 修正版の追加・上書き ===== */
+.mockbar .changes { margin-top:6px; font-size:12px; color:#cbd5e1; }
+.mockbar .changes summary { cursor:pointer; color:#e2e8f0; font-weight:600; }
+.mockbar .changes ol { margin:6px 0 4px; padding-left:20px; max-width:900px; }
+.mockbar .changes li { margin:2px 0; }
+.mockbar .changes p { color:#94a3b8; }
+.fixmark { display:inline-block; font-size:10px; font-weight:700; color:#9a3412; background:#ffedd5; border:1px solid #fdba74; border-radius:999px; padding:0 6px; vertical-align:middle; white-space:nowrap; }
+.mockbar .fixmark { color:#fbbf24; background:transparent; border-color:#fbbf24; }
+.g2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 10px; }
+/* 直9: 編集していない欄は枠なしの文字、編集中だけ入力枠 */
+.fld .val { border-color:transparent; background:transparent; padding:2px 0; font-weight:600; }
+.fld .val.big { font-size:18px; }
+.editing .fld .val:not(.fixed) { border-color:#93b4e0; background:#fff; padding:8px 10px; font-weight:400; box-shadow:inset 0 1px 2px rgba(15,23,42,.06); }
+.card.editing { border-color:#1769d2; box-shadow:0 0 0 2px #dbe8fb; }
+.hint-edit { margin:0; }
+/* 取込フォームは常に入力枠 */
+.fld .val.in { border-color:#cbd7e6; background:#fff; padding:8px 10px; font-weight:400; min-height:38px; }
+.fld .val.in.chk { border-color:#c026d3; background:#fdf4ff; }
+.fld .val.in.empty { color:#94a3b8; font-size:12px; }
+.badge.warn { background:#fae8ff; color:#86198f; }
+.common { border-top:1px dashed #d7e0eb; margin-top:6px; padding-top:8px; }
+/* 直10: プランタブを3等分 */
+.plantabs3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid #cbd7e6; border-radius:10px; overflow:hidden; margin-bottom:10px; }
+.plantabs3 button { border:none; border-left:1px solid #cbd7e6; background:#fff; padding:8px 2px; font-size:13px; white-space:nowrap; }
+.plantabs3 button:first-child { border-left:none; }
+.plantabs3 button.on { background:#17243b; color:#fff; font-weight:700; }
+/* 直2: 現行比・最安との差 */
+.diffs { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:12px; margin-bottom:4px; }
+.diffs .good { color:#187942; font-weight:700; }
+.diffs .gap { color:#64748b; }
+.rcard .monthly { font-size:22px; }
+.result-band .rb-sub { font-size:11px; color:#a7f3d0; }
+/* 直8: 危ない操作は分けて */
+.menu-pop a.danger { color:#b91c1c; }
+.confirm { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; z-index:100; padding:16px; }
+.confirm[hidden] { display:none; }
+.confirm-in { background:#fff; border-radius:12px; padding:18px; max-width:340px; color:#17243b; font-size:14px; }
+.danger-btn { background:#b91c1c; border-color:#b91c1c; color:#fff; font-weight:700; }
+.row2 { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+/* 直5: ヘッダーの施設切り替え */
+.facrow { margin-top:6px; }
+.facsel { display:flex; align-items:center; gap:6px; font-size:12px; color:#4a5a73; }
+.facsel select { border:1px solid #cbd7e6; border-radius:8px; padding:6px 8px; font-size:14px; background:#fff; color:#17243b; max-width:220px; }
+/* 直6: タブの右端をぼかす */
+.frame.phone .tabs { -webkit-mask-image:linear-gradient(to right,#000 85%,transparent); mask-image:linear-gradient(to right,#000 85%,transparent); }
+/* 直3: 実物どおりの2つの数字 */
+.kpis2 { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin:12px 12px 12px; }
+.frame.ipad .kpis2 { grid-template-columns:minmax(0,3fr) minmax(0,2fr); }
+.kpi.hero { border-color:#1b4f9c; border-width:2px; }
+.kpi .num { font-size:24px; }
+.kpi .num.down { color:#187942; }
+/* 直7: 未登録の施設の案内 */
+.newfac { margin:0 12px 12px; background:#f3f8ff; border:1px solid #93c5fd; border-radius:12px; padding:12px 14px; font-size:13px; }
+.form fieldset { border:none; padding:0; margin:0 0 10px; }
+.form legend { font-size:13px; font-weight:700; color:#334155; padding:0; margin-bottom:6px; }
+details.tou { margin:0 0 10px; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; }
+details.tou summary { cursor:pointer; font-size:13px; font-weight:600; color:#334155; }
+details.tou[open] summary { margin-bottom:8px; }
+.frame.ipad .form .g2 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.frame.ipad .sim-grid .card:nth-child(3) { grid-column:1 / -1; margin-left:12px; margin-right:12px; }
+.frame.ipad .sim-grid .card:nth-child(4) { grid-column:1 / -1; margin-left:12px; margin-right:12px; }
+.frame.ipad .sim-grid .card:nth-child(3) .g2 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (prefers-reduced-motion: reduce){ * { scroll-behavior:auto !important; } }
+
 </style>
 </head>
 <body>
-
 <div class="mockbar">
-  <h1>TEPCO-app 画面見直しモック（ダミーデータ）</h1>
+  <h1>TEPCO-app 画面見直しモック 修正版（ダミーデータ）</h1>
   <div class="row" id="screenBtns">
     <button data-screen="sim" class="on">① 試算画面</button>
     <button data-screen="home">② 月次レポート・ホーム</button>
@@ -141,7 +206,22 @@
     <button data-width="phone" class="on">スマホ幅 390px</button>
     <button data-width="ipad">iPad幅 820px</button>
   </div>
-  <p>見直し案の反映箇所には <span style="color:#fbbf24">案◯</span> の目印が付いています。数字・施設名はすべてダミーです。</p>
+  <details class="changes">
+    <summary>もちの初版から直した10点（<span class="fixmark">直◯</span> の目印）</summary>
+    <ol>
+      <li>試算の入力欄を実物どおりに（託送料金相当額、朝・昼・夕・夜の使用量、政府支援値引き、市場価格調整単価、現行 供給元。最大需要電力は外した。検針日区分・契約開始の表記も実物の値に）</li>
+      <li>結果カードと下の帯に「現行比」「最安との差」を戻した</li>
+      <li>月次レポートのホームの数字を実物どおり「今年度の着地見込み」と「直近月の前月との差」に</li>
+      <li>手入力を実物の14欄に。数字の欄はスマホで2列、時間帯別（任意）は畳んで短く。保存ボタンも実物の名前に</li>
+      <li>ヘッダーで施設を切り替えられるように（実物と同じ選択欄。施設を追加・施設の管理も中に）</li>
+      <li>スマホのタブは、選んでいるタブが見える位置まで自動で寄せ、右端をぼかして続きがあると分かるように</li>
+      <li>「新しい施設として登録」の案内を、保存ボタンより前（読み取りの直後）に</li>
+      <li>メニューの「公式初期値に戻す」を線で分け、押すと確認が出ることを明記</li>
+      <li>編集していない欄は枠なしの文字、編集中だけ入力枠に（変えられる所が分かる）</li>
+      <li>単価のプランタブを短い名前の3等分にして1行に</li>
+    </ol>
+    <p>見直し案9（要因分解の表の中の動画ボタン）は、要因分解タブがこのモックにないため今回も未反映です。</p>
+  </details>
 </div>
 
 <div class="stage">
@@ -150,33 +230,31 @@
 
       <!-- ================= ① 試算画面 ================= -->
       <section class="screen active app" id="scr-sim">
-        <!-- 上の帯：1行化（案2） -->
         <div class="topbar">
           <span class="logo">Studio Miraie</span>
           <span class="company">サンプル商事（株）</span>
           <span class="spacer"></span>
           <button class="btn report">高圧月次レポート</button>
-          <button class="btn" id="menuBtn">☰ メニュー</button>
+          <button class="btn" id="menuBtn" aria-haspopup="true">☰ メニュー</button>
           <div class="menu-pop" id="menuPop" hidden>
-            <a href="#" onclick="return false">社名を変更</a>
-            <a href="#" onclick="return false">利用規約・対象範囲</a>
-            <a href="#" onclick="return false">公式初期値に戻す</a>
-            <a href="#" onclick="return false">月次単価管理<span class="note">管理者のアカウントでのみ表示されます（案2）</span></a>
+            <a href="#" data-noop>社名を変更</a>
+            <a href="#" data-noop>利用規約・対象範囲</a>
+            <a href="#" data-noop>月次単価管理<span class="note">管理者のアカウントでのみ表示</span></a>
+            <a href="#" data-noop>ログアウト</a>
             <hr>
-            <a href="#" onclick="return false">ログアウト</a>
+            <a href="#" class="danger" id="resetAllLink">公式初期値に戻す<span class="note">入力をすべて公式の初期値に戻します（押すと確認が出ます）<span class="fixmark">直8</span></span></a>
           </div>
         </div>
 
         <div class="sim-head">
-          <h2>高圧電力料金シミュレーション <span class="badge">高圧限定・無料ベータ版</span></h2>
-          <p class="note" style="margin:2px 0 0">契約条件と使用量を入れると、3プランの料金を比べられます。</p>
+          <h2>高圧電力料金シミュレーター <span class="badge">高圧限定・無料ベータ版</span></h2>
+          <p class="note" style="margin:2px 0 0">関東エリア・東京電力エナジーパートナーの公開料金メニューに基づく概算試算</p>
           <div class="row">
-            <!-- 使い方に統合（案4） -->
             <span style="position:relative">
               <button class="btn" id="howtoBtn">使い方 ▾</button>
               <span class="menu-pop" id="howtoPop" hidden style="top:38px;left:0;right:auto">
-                <a href="#" onclick="return false">📖 マニュアルを見る</a>
-                <a href="#" onclick="return false">🎬 紹介動画を見る</a>
+                <a href="#" data-noop>マニュアルを見る</a>
+                <a href="#" data-noop>紹介動画を見る</a>
               </span>
             </span>
             <span class="seg"><button class="on">税抜</button><button>税込</button></span>
@@ -186,108 +264,125 @@
 
         <div class="chips">
           <span class="chip">対象年月 <b>2027年1月</b></span>
-          <span class="chip">検針日区分 <b>月末</b></span>
-          <span class="chip">契約開始 <b>2026年4月</b></span>
-          <span class="chip">単価の出典 <b>TEPCO公表値</b></span>
+          <span class="chip">検針日区分 <b>初日以外</b></span>
+          <span class="chip">契約開始 <b>2026-04-01以降</b> <span class="fixmark">直1</span></span>
         </div>
 
-        <!-- 月次レポート連携＋保存 -->
         <div class="linkbar">
           <div class="row">
-            <select aria-label="施設">
+            <select aria-label="連携する施設">
               <option>サンプル第一工場</option>
               <option>サンプル第二倉庫</option>
-              <option>施設を選ばない</option>
+              <option>施設を選ばない（手入力で試算）</option>
             </select>
-            <button class="btn sub-primary">この月の実績を適用</button>
           </div>
-          <p class="note" style="margin:6px 0 0">保存状態：クラウドに保存済み（自動保存）　／　会社名・施設名を変える</p>
+          <p class="note" style="margin:6px 0 0">2027年1月の取り込み済み実績はありません（登録済み: 2026年4月〜12月・9か月）</p>
         </div>
         <details class="savebox">
-          <summary>名前を付けて保存（最大5件）</summary>
-          <p class="note">保存済み：2027年1月・確認用　ほか</p>
+          <summary>名前を付けて保存（2/5件）</summary>
+          <p class="note">同じアカウントでログインすれば、iPadなど別の端末でも開けます。写真は保存しません。</p>
         </details>
 
         <div class="sim-grid">
-          <div class="card" id="sec01">
+          <div class="card">
             <h3><span class="num">01</span>契約条件 <span class="spacer"></span>
-              <button class="btn small reset-inline" onclick="return false">初期値に戻す</button>
+              <button class="btn small reset-inline">初期値に戻す</button>
               <button class="btn small edit-toggle">編集</button></h3>
-            <div class="fld"><label>契約電力</label><div class="val">50 kW</div></div>
-            <div class="fld"><label>契約種別</label><div class="val">高圧電力（業務用）</div></div>
-            <div class="fld" style="margin-bottom:0"><label>力率</label><div class="val">95 %</div></div>
-            <p class="note">「初期値に戻す」は編集を押したときだけ出ます（案5）</p>
+            <div class="g2">
+              <div class="fld"><label>契約種別</label><div class="val fixed">高圧</div></div>
+              <div class="fld"><label>契約電力</label><div class="val">50 kW</div></div>
+              <div class="fld"><label>力率</label><div class="val">100 %</div></div>
+              <div class="fld"><label>託送料金相当額 <span class="fixmark">直1</span></label><div class="val">— 円</div></div>
+            </div>
+            <p class="note hint-edit">編集中は入力枠になります <span class="fixmark">直9</span></p>
           </div>
 
           <div class="card">
             <h3><span class="num">02</span>使用量 <span class="spacer"></span>
-              <button class="btn small reset-inline" onclick="return false">初期値に戻す</button>
+              <button class="btn small reset-inline">初期値に戻す</button>
               <button class="btn small edit-toggle">編集</button></h3>
-            <button class="btn primary" style="width:100%;margin-bottom:10px">📷 請求書から取り込む</button>
-            <div class="fld"><label>月間使用量</label><div class="val">12,340 kWh</div></div>
-            <div class="fld" style="margin-bottom:0"><label>最大需要電力</label><div class="val">48 kW</div></div>
+            <button class="btn primary" style="width:100%;margin-bottom:10px">請求書から取り込む</button>
+            <div class="fld"><label>月間使用量</label><div class="val big">12,340 kWh</div></div>
+            <div class="g2">
+              <div class="fld"><label>朝（8-13時）</label><div class="val">3,950</div></div>
+              <div class="fld"><label>昼（13-16時）</label><div class="val">2,600</div></div>
+              <div class="fld"><label>夕（16-22時）</label><div class="val">3,330</div></div>
+              <div class="fld"><label>夜（22-8時）</label><div class="val">2,460</div></div>
+            </div>
+            <p class="note" style="margin:0">時間帯別の合計 12,340 kWh ＝ 月間使用量と一致 <span class="fixmark">直1</span></p>
           </div>
 
           <div class="card">
             <h3><span class="num">03</span>単価 <span class="spacer"></span>
-              <button class="btn small reset-inline" onclick="return false">初期値に戻す</button>
+              <button class="btn small reset-inline">初期値に戻す</button>
               <button class="btn small edit-toggle">編集</button></h3>
-            <div class="plantabs">
-              <button class="on">ベーシックプラン</button><button>市場調整ゼロプラン</button><button>市場価格連動プラン</button>
+            <div class="plantabs3" id="planTabs">
+              <button class="on">ベーシック</button><button>市場調整ゼロ</button><button>市場価格連動</button>
             </div>
-            <!-- 動画は1つに統合（案7） -->
-            <button class="btn" style="margin-bottom:10px">🎬 プランの仕組みを動画で</button>
-            <table class="mini">
-              <tr><td>基本料金（円/kW）</td><td>1,850.00</td></tr>
-              <tr><td>電力量料金（円/kWh）</td><td>21.40</td></tr>
-              <tr><td>燃料費調整（円/kWh）</td><td>1.25</td></tr>
-              <tr><td>再エネ賦課金（円/kWh）</td><td>3.98</td></tr>
-            </table>
+            <p class="note" style="margin:-4px 0 8px">3プランとも同時に計算。タブは編集するプランを選ぶだけ <span class="fixmark">直10</span></p>
+            <button class="btn" style="margin-bottom:10px">プランの仕組みを動画で</button>
+            <div class="g2">
+              <div class="fld"><label>基本料単価（円/kW）</label><div class="val">1,850.00</div></div>
+              <div class="fld"><label>電力量料単価（円/kWh）</label><div class="val">21.40</div></div>
+              <div class="fld"><label>燃料費調整単価（円/kWh）</label><div class="val">1.25</div></div>
+              <div class="fld"><label>市場価格調整単価（円/kWh） <span class="fixmark">直1</span></label><div class="val">0.42</div></div>
+            </div>
+            <div class="common">
+              <div class="note" style="font-weight:600;margin-bottom:4px">全プラン共通</div>
+              <div class="g2">
+                <div class="fld"><label>再エネ賦課金（円/kWh）</label><div class="val">3.98</div></div>
+                <div class="fld"><label>政府支援値引き（円/kWh） <span class="fixmark">直1</span></label><div class="val">0.00</div></div>
+              </div>
+            </div>
           </div>
 
           <div class="card">
-            <h3><span class="num">04</span>現行料金</h3>
-            <div class="fld"><label>現在の月額（請求書の金額）</label><div class="val">¥512,300</div></div>
-            <p class="note" style="margin:0">比較のもとになる、今のプランの金額です。</p>
+            <h3><span class="num">04</span>現行料金（比較の基準）</h3>
+            <div class="g2">
+              <div class="fld"><label>現行 月額（税抜）</label><div class="val">512,300 円</div></div>
+              <div class="fld"><label>現行 供給元 <span class="fixmark">直1</span></label><div class="val">サンプル電力</div></div>
+            </div>
           </div>
         </div>
 
         <div class="card" id="result">
-          <h3><span class="num">05</span>試算結果</h3>
+          <h3><span class="num">05</span>試算結果 <span class="note" style="font-weight:400">入力を変えると即再計算</span></h3>
           <div class="results">
             <div class="rcard best">
               <div class="plan">ベーシックプラン <span class="badge green">最安</span></div>
-              <div class="monthly">¥486,900<small> ／月</small></div>
+              <div class="monthly">486,900<small> 円／月</small></div>
+              <div class="diffs"><span class="good">現行比 −25,400円</span> <span class="fixmark">直2</span></div>
               <table class="mini">
-                <tr><td>年額</td><td>¥5,842,800</td></tr>
-                <tr><td>円/kWh</td><td>39.46 円</td></tr>
+                <tr><td>年額</td><td>5,842,800 円</td></tr>
+                <tr><td>円/kWh</td><td>39.46</td></tr>
               </table>
             </div>
             <div class="rcard">
               <div class="plan">市場調整ゼロプラン</div>
-              <div class="monthly">¥492,600<small> ／月</small></div>
+              <div class="monthly">492,600<small> 円／月</small></div>
+              <div class="diffs"><span class="good">現行比 −19,700円</span><span class="gap">最安との差 +5,700円</span></div>
               <table class="mini">
-                <tr><td>年額</td><td>¥5,911,200</td></tr>
-                <tr><td>円/kWh</td><td>39.92 円</td></tr>
+                <tr><td>年額</td><td>5,911,200 円</td></tr>
+                <tr><td>円/kWh</td><td>39.92</td></tr>
               </table>
             </div>
             <div class="rcard">
               <div class="plan">市場価格連動プラン</div>
-              <div class="monthly">¥498,200<small> ／月</small></div>
+              <div class="monthly">498,200<small> 円／月</small></div>
+              <div class="diffs"><span class="good">現行比 −14,100円</span><span class="gap">最安との差 +11,300円</span></div>
               <table class="mini">
-                <tr><td>年額</td><td>¥5,978,400</td></tr>
-                <tr><td>円/kWh</td><td>40.38 円</td></tr>
+                <tr><td>年額</td><td>5,978,400 円</td></tr>
+                <tr><td>円/kWh</td><td>40.38</td></tr>
               </table>
             </div>
           </div>
-          <p class="note">結果カードの表からは「月額」の行を外し、大きな数字と重ならないようにしました（案6）。</p>
-          <button class="btn primary">詳細サマリーを見る</button>
+          <p class="note">※料金は請求書の計上方法により異なる場合があります。</p>
+          <button class="btn primary">詳細サマリーを開く</button>
         </div>
 
-        <!-- 結果の固定帯：スマホのみ表示（案1） -->
-        <a class="result-band" href="#result" onclick="document.getElementById('result').scrollIntoView({behavior:'smooth'});return false;">
-          <span>最安 ベーシックプラン <b>¥486,900</b>/月</span>
-          <span class="go">結果を見る ▾</span>
+        <a class="result-band" href="#result" id="resultBand">
+          <span class="rb-text">最安 ベーシック <b>486,900円</b>/月<br><span class="rb-sub">今より月 25,400円 安い</span></span>
+          <span class="go">結果へ ▾</span>
         </a>
       </section>
 
@@ -295,57 +390,61 @@
       <section class="screen app" id="scr-home">
         <div class="sub-header">
           <div class="row">
-            <h2>高圧月次レポート</h2>
-            <span class="badge green">申込済み</span>
+            <h2>電気代の見通し・契約見直し</h2>
             <span class="spacer" style="flex:1"></span>
             <button class="btn small">メインアプリに戻る</button>
           </div>
-          <div class="row" style="margin-top:6px">
-            <span class="fac">施設：<b>サンプル第一工場</b></span>
-            <span class="note">直近月：2026年12月</span>
+          <div class="row facrow">
+            <label class="facsel">施設
+              <select aria-label="表示する施設">
+                <option>サンプル第一工場</option>
+                <option>サンプル第二倉庫</option>
+                <option>＋ 施設を追加</option>
+                <option>施設の管理…</option>
+              </select>
+            </label>
+            <span class="note">直近月：2026年12月 <span class="fixmark">直5</span></span>
           </div>
           <nav class="tabs">
             <button class="on">ホーム</button><button>要因分解</button><button>着地予測</button><button>契約の見直し</button><button>データ取込</button><button>1枚サマリー</button>
           </nav>
         </div>
-        <p class="note" style="margin:10px 12px 8px">スマホではヘッダーを固定せず、タブは横スクロール1行です（案3）。タブ名と同じ見出しの繰り返しは置いていません（案8）。</p>
 
-        <!-- 数字を先に（案3） -->
-        <div class="kpis">
-          <div class="kpi"><div class="lbl">今月の請求額（12月）</div><div class="num">¥486,900</div><div class="sub">前月比 <span class="down">−4.9%</span></div></div>
-          <div class="kpi"><div class="lbl">使用量</div><div class="num">12,340 <small style="font-size:12px">kWh</small></div><div class="sub">前月比 −2.1%</div></div>
-          <div class="kpi"><div class="lbl">契約電力</div><div class="num">50 <small style="font-size:12px">kW</small></div><div class="sub">最大需要 48 kW</div></div>
-          <div class="kpi"><div class="lbl">円/kWh</div><div class="num">39.46 <small style="font-size:12px">円</small></div><div class="sub">前月比 −0.8 円</div></div>
+        <div class="kpis2">
+          <div class="kpi hero">
+            <div class="lbl">2026年度（2026年4月〜2027年3月）の電気代・着地見込み（標準） <span class="fixmark">直3</span></div>
+            <div class="num">約584万円</div>
+            <div class="sub">確定実績（2026年4月〜12月）：4,381,200円<br>今後の見込み（2027年1月〜3月）：1,461,600円</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">直近月（2026年12月）の前月との差</div>
+            <div class="num down">−24,900円</div>
+            <div class="sub">2026年11月（511,800円）→ 2026年12月（486,900円）</div>
+          </div>
         </div>
 
-        <div style="margin:0 12px 10px"><button class="btn small">🎬 この画面の動画</button></div>
-
-        <!-- 次にやること -->
         <div class="next-action">
-          <div style="flex:1;min-width:200px"><b>次にやること：</b>2027年1月分の請求書を取り込んでください。</div>
-          <button class="btn sub-primary" onclick="showScreen('import')">データ取込へ</button>
+          <div style="flex:1;min-width:200px"><b>次にやること：</b>2027年1月分の請求書を取り込む</div>
+          <button class="btn sub-primary" data-go="import">データ取込へ</button>
         </div>
 
-        <!-- グラフ -->
         <div class="card" style="margin-top:0">
-          <h3>月別の請求額</h3>
+          <h3>月別の請求額 <span class="spacer"></span><button class="btn small">この画面の動画</button></h3>
           <div class="bars">
-            <div class="b" style="height:55%"><span>¥452k</span></div>
-            <div class="b" style="height:62%"><span>¥471k</span></div>
-            <div class="b" style="height:70%"><span>¥498k</span></div>
-            <div class="b" style="height:78%"><span>¥512k</span></div>
-            <div class="b" style="height:66%"><span>¥480k</span></div>
-            <div class="b cur" style="height:68%"><span>¥487k</span></div>
+            <div class="b" style="height:55%"><span>45.2万</span></div>
+            <div class="b" style="height:62%"><span>47.1万</span></div>
+            <div class="b" style="height:70%"><span>49.8万</span></div>
+            <div class="b" style="height:78%"><span>51.2万</span></div>
+            <div class="b" style="height:76%"><span>51.2万</span></div>
+            <div class="b cur" style="height:68%"><span>48.7万</span></div>
           </div>
           <div class="bar-lbls"><div>7月</div><div>8月</div><div>9月</div><div>10月</div><div>11月</div><div>12月</div></div>
         </div>
 
-        <!-- 申込パネルは小さく後ろへ／CM動画は申込済みで非表示（案3） -->
         <div class="card">
-          <h3 style="font-size:13px">プランのご案内</h3>
-          <p class="note" style="margin:0 0 8px">ご利用中のプラン：Standard（1施設）</p>
-          <button class="btn small">プラン内容を見る</button>
-          <p class="note" style="margin:8px 0 0">※ 申込済みのため、CM動画は表示していません（案3）。未申込の場合は申込パネルの後に CM 動画が入ります。</p>
+          <h3 style="font-size:13px">ご利用中のプラン</h3>
+          <p class="note" style="margin:0 0 8px">スタンダード（申込済み）。未申込の人には、ここに申込ボタンとCM動画が出ます。</p>
+          <button class="btn small">支払い方法の変更・解約</button>
         </div>
       </section>
 
@@ -353,27 +452,32 @@
       <section class="screen app" id="scr-import">
         <div class="sub-header">
           <div class="row">
-            <h2>高圧月次レポート</h2>
-            <span class="badge green">申込済み</span>
+            <h2>電気代の見通し・契約見直し</h2>
             <span class="spacer" style="flex:1"></span>
             <button class="btn small">メインアプリに戻る</button>
           </div>
-          <div class="row" style="margin-top:6px">
-            <span class="fac">施設：<b>サンプル第一工場</b></span>
+          <div class="row facrow">
+            <label class="facsel">施設
+              <select aria-label="表示する施設">
+                <option>サンプル第一工場</option>
+                <option>サンプル第二倉庫</option>
+                <option>＋ 施設を追加</option>
+                <option>施設の管理…</option>
+              </select>
+            </label>
             <span class="note">直近月：2026年12月</span>
           </div>
           <nav class="tabs">
             <button>ホーム</button><button>要因分解</button><button>着地予測</button><button>契約の見直し</button><button class="on">データ取込</button><button>1枚サマリー</button>
           </nav>
         </div>
+        <p class="note" style="margin:8px 12px 0">スマホでは選んでいるタブが見える位置に寄り、右端のぼかしで続きがあると分かります <span class="fixmark">直6</span></p>
 
-        <!-- 取込先は表示のみ（案10） -->
-        <div class="destbar" style="margin-top:12px">取込先：<b>サンプル第一工場</b>（施設の切り替えは上のヘッダーから）</div>
+        <div class="destbar" style="margin-top:10px">取込先：<b>サンプル第一工場</b></div>
 
-        <!-- 写真ボタンを一番目立つ入口に（PR #151） -->
         <div class="photo-cta">
-          <button class="btn primary big">📷 請求書の写真から読み取る</button>
-          <p class="note" style="margin:8px 0 0">撮るか、写真を選ぶだけで数字を読み取ります。写真は保存されません。スマホではこの画面を開くと、まず写真の入口が出ます。</p>
+          <button class="btn primary big">請求書の写真から読み取る</button>
+          <p class="note" style="margin:8px 0 0">撮るか、写真を選ぶだけ。写真は保存されません。</p>
         </div>
 
         <div class="mode-tabs">
@@ -381,19 +485,55 @@
           <button>CSVでまとめて取込</button>
         </div>
 
-        <div class="card">
-          <h3>2027年1月分の入力 <span class="badge warn">写真から読み取り済み・要確認</span></h3>
-          <div class="fld"><label>対象月</label><div class="val">2027年1月</div></div>
-          <div class="fld"><label>契約電力（kW）</label><div class="val">50</div></div>
-          <div class="fld"><label>月間使用量（kWh） <span class="badge warn">⚠ 要確認</span></label><div class="val" style="border-color:#f59e0b;background:#fffbeb">12,340</div></div>
-          <div class="fld"><label>最大需要電力（kW）</label><div class="val">48</div></div>
-          <div class="fld" style="margin-bottom:0"><label>請求額（円）</label><div class="val">486,900</div></div>
-          <p class="note">「⚠ 要確認」の印と確定ボタンの名前は、試算画面の「請求書から取り込む」とそろえています。</p>
-          <button class="btn primary" style="width:100%">この内容で確定する</button>
+        <div class="newfac">
+          <p style="margin:0 0 8px"><b>この請求書の施設は、まだ登録されていないようです。</b> <span class="fixmark">直7</span></p>
+          <p class="note" style="margin:0 0 8px">読み取った名前の候補：サンプル第三センター</p>
+          <div class="row2">
+            <button class="btn small primary">新しい施設として登録</button>
+            <button class="btn small">このままサンプル第一工場に保存</button>
+          </div>
         </div>
 
-        <div class="card" style="background:#f3f8ff;border-color:#bfdbfe">
-          <p style="margin:0;font-size:13px">この請求書の施設が未登録でした。<button class="btn small primary" style="margin-left:6px">新しい施設として登録</button></p>
+        <div class="card form">
+          <h3>2027年1月分 <span class="badge warn">写真から読み取り済み・要確認</span></h3>
+
+          <fieldset>
+            <legend>基本情報・使用実績</legend>
+            <div class="g2">
+              <div class="fld"><label>年月（年付き）</label><div class="val in">2027-01</div></div>
+              <div class="fld"><label>契約電力（kW）</label><div class="val in">50</div></div>
+              <div class="fld"><label>使用量（kWh） <span class="badge warn">要確認</span></label><div class="val in chk">12,340</div></div>
+              <div class="fld"><label>最大デマンド（kW）</label><div class="val in empty">請求書にないため手入力</div></div>
+            </div>
+          </fieldset>
+
+          <details class="tou">
+            <summary>時間帯別の使用量（任意・4欄）</summary>
+            <div class="g2">
+              <div class="fld"><label>朝使用量（8-13時）</label><div class="val in"></div></div>
+              <div class="fld"><label>昼使用量（13-16時）</label><div class="val in"></div></div>
+              <div class="fld"><label>夕（晩）使用量（16-22時）</label><div class="val in"></div></div>
+              <div class="fld"><label>夜使用量（22-8時）</label><div class="val in"></div></div>
+            </div>
+          </details>
+
+          <fieldset>
+            <legend>料金の内訳と請求額合計（円単位）</legend>
+            <div class="g2">
+              <div class="fld"><label>基本料金</label><div class="val in">92,500</div></div>
+              <div class="fld"><label>電力量料金</label><div class="val in">264,076</div></div>
+              <div class="fld"><label>燃料費調整額</label><div class="val in">15,425</div></div>
+              <div class="fld"><label>再エネ賦課金</label><div class="val in">49,113</div></div>
+              <div class="fld"><label>その他調整額（補助金値引き等）</label><div class="val in">0</div></div>
+              <div class="fld"><label>請求額合計</label><div class="val in">421,114</div></div>
+            </div>
+            <p class="note" style="margin:0">内訳の合計 421,114円 ＝ 請求額合計と一致</p>
+          </fieldset>
+
+          <div class="row2" style="margin-top:12px">
+            <button class="btn primary" style="flex:1">サンプル第一工場に保存する <span class="fixmark">直4</span></button>
+            <button class="btn">入力をクリア</button>
+          </div>
         </div>
       </section>
 
@@ -401,39 +541,69 @@
   </div>
 </div>
 
+<div class="confirm" id="confirmBox" hidden>
+  <div class="confirm-in">
+    <p style="margin:0 0 12px"><b>入力をすべて公式の初期値に戻しますか？</b><br><span class="note">今の入力は消えます（モックなので実際には何も消えません）。</span></p>
+    <div class="row2"><button class="btn" id="confirmNo">やめる</button><button class="btn danger-btn" id="confirmYes">戻す</button></div>
+  </div>
+</div>
+
 <script>
-  var frame = document.getElementById('frame');
-  function showScreen(name){
-    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
-    document.getElementById('scr-' + name).classList.add('active');
-    document.querySelectorAll('#screenBtns button').forEach(function(b){ b.classList.toggle('on', b.dataset.screen === name); });
-    document.getElementById('scrollBox').scrollTop = 0;
-  }
-  document.querySelectorAll('#screenBtns button').forEach(function(b){
-    b.addEventListener('click', function(){ showScreen(b.dataset.screen); });
-  });
-  document.querySelectorAll('#widthBtns button').forEach(function(b){
-    b.addEventListener('click', function(){
-      frame.classList.toggle('phone', b.dataset.width === 'phone');
-      frame.classList.toggle('ipad', b.dataset.width === 'ipad');
-      document.querySelectorAll('#widthBtns button').forEach(function(x){ x.classList.toggle('on', x === b); });
+{
+  const frame = document.getElementById('frame');
+  const box = document.getElementById('scrollBox');
+  const showActiveTab = () => {
+    document.querySelectorAll('.screen.active .tabs').forEach(nav => {
+      const on = nav.querySelector('.on');
+      if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2);
     });
+  };
+  const showScreen = name => {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'scr-' + name));
+    document.querySelectorAll('#screenBtns button').forEach(b => b.classList.toggle('on', b.dataset.screen === name));
+    box.scrollTop = 0;
+    showActiveTab();
+  };
+  document.querySelectorAll('#screenBtns button').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.screen)));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => showScreen(b.dataset.go)));
+  document.querySelectorAll('#widthBtns button').forEach(b => b.addEventListener('click', () => {
+    frame.classList.toggle('phone', b.dataset.width === 'phone');
+    frame.classList.toggle('ipad', b.dataset.width === 'ipad');
+    document.querySelectorAll('#widthBtns button').forEach(x => x.classList.toggle('on', x === b));
+    requestAnimationFrame(showActiveTab);
+  }));
+  const pop = (btnId, popId) => {
+    const btn = document.getElementById(btnId), p = document.getElementById(popId);
+    btn.addEventListener('click', e => { e.stopPropagation(); p.hidden = !p.hidden; });
+    document.addEventListener('click', e => { if (!p.contains(e.target)) p.hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') p.hidden = true; });
+  };
+  pop('menuBtn', 'menuPop');
+  pop('howtoBtn', 'howtoPop');
+  document.querySelectorAll('[data-noop]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+  const confirmBox = document.getElementById('confirmBox');
+  document.getElementById('resetAllLink').addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('menuPop').hidden = true;
+    confirmBox.hidden = false;
   });
-  // メニュー／使い方ポップオーバー
-  function pop(btnId, popId){
-    var btn = document.getElementById(btnId), p = document.getElementById(popId);
-    btn.addEventListener('click', function(e){ e.stopPropagation(); p.hidden = !p.hidden; });
-    document.addEventListener('click', function(e){ if (!p.contains(e.target)) p.hidden = true; });
-  }
-  pop('menuBtn','menuPop'); pop('howtoBtn','howtoPop');
-  // 編集ボタンで「初期値に戻す」を出し入れ（案5）
-  document.querySelectorAll('.edit-toggle').forEach(function(b){
-    b.addEventListener('click', function(){
-      var card = b.closest('.card');
-      card.classList.toggle('editing');
-      b.textContent = card.classList.contains('editing') ? '編集を終える' : '編集';
-    });
+  document.getElementById('confirmNo').addEventListener('click', () => { confirmBox.hidden = true; });
+  document.getElementById('confirmYes').addEventListener('click', () => { confirmBox.hidden = true; });
+  document.querySelectorAll('.edit-toggle').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.card');
+    card.classList.toggle('editing');
+    b.textContent = card.classList.contains('editing') ? '編集を終える' : '編集';
+  }));
+  document.querySelectorAll('#planTabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#planTabs button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  document.getElementById('resultBand').addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
   });
+  showActiveTab();
+}
+
 </script>
 </body>
 </html>
