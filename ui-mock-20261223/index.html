@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEPCO-app 画面見直しモック（2026-12-23）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; background:#26314a; color:#17243b; }
+  /* ===== モック操作バー（アプリ外） ===== */
+  .mockbar { position: sticky; top:0; z-index: 50; background:#0f172a; color:#fff; padding:10px 14px; }
+  .mockbar h1 { font-size:15px; margin:0 0 8px; font-weight:700; }
+  .mockbar .row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+  .mockbar button { border:1px solid #475569; background:#1e293b; color:#e2e8f0; border-radius:999px; padding:6px 14px; font-size:13px; cursor:pointer; }
+  .mockbar button.on { background:#1769d2; border-color:#1769d2; color:#fff; font-weight:700; }
+  .mockbar p { margin:4px 0 0; font-size:12px; color:#94a3b8; }
+  .stage { padding:18px 8px 40px; display:flex; justify-content:center; }
+  /* ===== 端末フレーム ===== */
+  .frame { background:#f3f6fb; border-radius:18px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.45); height: 78vh; display:flex; flex-direction:column; transition: width .25s; }
+  .frame.phone { width:390px; max-width:96vw; }
+  .frame.ipad  { width:820px; max-width:96vw; }
+  .screen-scroll { overflow-y:auto; flex:1; position:relative; }
+  .screen { display:none; }
+  .screen.active { display:block; }
+  /* ===== アプリ共通 ===== */
+  .app { color:#17243b; font-size:14px; line-height:1.55; }
+  .app button { font-family:inherit; cursor:pointer; }
+  .btn { border:1px solid #cbd7e6; background:#fff; color:#17243b; border-radius:8px; padding:7px 12px; font-size:13px; }
+  .btn.primary { background:#1769d2; border-color:#1769d2; color:#fff; font-weight:700; }
+  .btn.sub-primary { background:#1b4f9c; border-color:#1b4f9c; color:#fff; font-weight:700; }
+  .btn.ghost { border-color:transparent; background:transparent; color:#1769d2; }
+  .btn.small { padding:4px 9px; font-size:12px; }
+  .card { background:#fff; border:1px solid #d7e0eb; border-radius:12px; padding:14px; margin:0 12px 12px; }
+  .card h3 { margin:0 0 10px; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .card h3 .num { background:#17243b; color:#fff; border-radius:6px; font-size:12px; padding:2px 7px; }
+  .card h3 .spacer { flex:1; }
+  .fld { margin-bottom:10px; }
+  .fld label { display:block; font-size:12px; color:#64748b; margin-bottom:3px; }
+  .fld .val, .fld input, .fld select { width:100%; border:1px solid #cbd7e6; border-radius:8px; padding:8px 10px; font-size:14px; background:#fff; color:#17243b; }
+  .fld .val { background:#f8fafc; }
+  .note { font-size:12px; color:#64748b; }
+  .badge { display:inline-block; font-size:11px; border-radius:999px; padding:1px 8px; background:#e8f0fc; color:#174f9b; }
+  .badge.warn { background:#fef3c7; color:#92400e; }
+  .badge.green { background:#dcfce7; color:#166534; }
+  table.mini { width:100%; border-collapse:collapse; font-size:13px; }
+  table.mini td, table.mini th { padding:6px 4px; border-bottom:1px solid #e2e8f0; text-align:right; }
+  table.mini td:first-child, table.mini th:first-child { text-align:left; color:#475569; }
+  /* ===== 上の帯（1行化） ===== */
+  .topbar { background:#17243b; color:#fff; display:flex; align-items:center; gap:10px; padding:9px 12px; position:relative; }
+  .topbar .logo { font-weight:800; letter-spacing:.02em; font-size:14px; white-space:nowrap; }
+  .topbar .company { font-size:13px; color:#cbd7e6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar .spacer { flex:1; }
+  .topbar .btn { background:transparent; border-color:#46556b; color:#fff; white-space:nowrap; }
+  .topbar .btn.report { background:#1769d2; border-color:#1769d2; }
+  .menu-pop { position:absolute; top:46px; right:10px; background:#fff; color:#17243b; border:1px solid #cbd7e6; border-radius:10px; box-shadow:0 10px 30px rgba(15,23,42,.25); min-width:230px; padding:6px; z-index:30; }
+  .menu-pop a { display:block; padding:9px 10px; border-radius:7px; color:#17243b; text-decoration:none; font-size:13px; }
+  .menu-pop a:hover { background:#f3f8ff; }
+  .menu-pop a .note { display:block; }
+  .menu-pop hr { border:none; border-top:1px solid #e2e8f0; margin:4px 0; }
+  /* ===== 試算画面 ===== */
+  .sim-head { padding:14px 12px 4px; }
+  .sim-head h2 { margin:0 0 2px; font-size:19px; }
+  .sim-head .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
+  .seg { display:inline-flex; border:1px solid #cbd7e6; border-radius:8px; overflow:hidden; }
+  .seg button { border:none; background:#fff; padding:6px 12px; font-size:13px; }
+  .seg button.on { background:#1769d2; color:#fff; font-weight:700; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px 2px; }
+  .chip { background:#fff; border:1px solid #d7e0eb; border-radius:999px; padding:5px 11px; font-size:12px; color:#334155; }
+  .chip b { color:#17243b; }
+  .linkbar { margin:10px 12px 12px; background:#f3f8ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px; }
+  .linkbar .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .linkbar select { flex:1; min-width:160px; border:1px solid #cbd7e6; border-radius:8px; padding:8px; font-size:14px; background:#fff; }
+  details.savebox { margin:0 12px 12px; background:#fff; border:1px solid #d7e0eb; border-radius:12px; padding:10px 14px; }
+  details.savebox summary { cursor:pointer; font-size:13px; font-weight:600; }
+  .plantabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .plantabs button { border:1px solid #cbd7e6; background:#fff; border-radius:999px; padding:6px 14px; font-size:13px; }
+  .plantabs button.on { background:#17243b; color:#fff; border-color:#17243b; font-weight:700; }
+  .reset-inline { display:none; }
+  .editing .reset-inline { display:inline-block; }
+  /* 結果カード */
+  .results { display:grid; gap:10px; grid-template-columns:1fr; }
+  .frame.ipad .results { grid-template-columns:repeat(3,1fr); }
+  .rcard { border:1px solid #d7e0eb; border-radius:12px; padding:12px; background:#fff; }
+  .rcard.best { border:2px solid #187942; background:#f3fff7; }
+  .rcard .plan { font-size:13px; font-weight:700; color:#334155; }
+  .rcard .monthly { font-size:24px; font-weight:800; margin:4px 0 2px; }
+  .rcard .monthly small { font-size:12px; font-weight:400; color:#64748b; }
+  /* 結果の固定帯（スマホのみ） */
+  .result-band { display:none; }
+  .frame.phone .result-band { display:flex; position:sticky; bottom:0; z-index:20; background:#17243b; color:#fff; padding:10px 14px; align-items:center; gap:8px; text-decoration:none; font-size:13px; }
+  .result-band b { font-size:16px; }
+  .result-band .go { margin-left:auto; background:#1769d2; border-radius:999px; padding:4px 12px; font-weight:700; white-space:nowrap; }
+  /* 2列グリッド（iPad） */
+  .frame.ipad .sim-grid { display:grid; grid-template-columns:1fr 1fr; gap:0; align-items:start; }
+  .frame.ipad .sim-grid .card { margin-left:6px; margin-right:6px; }
+  .frame.ipad .sim-grid .card:first-child { margin-left:12px; }
+  .frame.ipad .sim-grid .card:nth-child(2) { margin-right:12px; }
+  /* ===== 月次レポート ===== */
+  .sub-header { background:#fff; border-bottom:1px solid #d7e0ec; padding:10px 12px 0; }
+  .frame.ipad .sub-header { position:sticky; top:0; z-index:15; }
+  .sub-header .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .sub-header h2 { font-size:16px; margin:0; }
+  .sub-header .fac { font-size:13px; color:#334155; }
+  .tabs { display:flex; gap:4px; overflow-x:auto; white-space:nowrap; padding:10px 2px 0; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tabs button { border:none; background:transparent; padding:8px 12px; font-size:13px; color:#4a5a73; border-bottom:3px solid transparent; flex:0 0 auto; }
+  .tabs button.on { color:#1b4f9c; font-weight:700; border-bottom-color:#1b4f9c; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 12px 12px; }
+  .frame.ipad .kpis { grid-template-columns:repeat(4,1fr); }
+  .kpi { background:#fff; border:1px solid #d7e0ec; border-radius:12px; padding:12px; }
+  .kpi .lbl { font-size:12px; color:#4a5a73; }
+  .kpi .num { font-size:21px; font-weight:800; margin-top:2px; }
+  .kpi .sub { font-size:12px; color:#64748b; }
+  .kpi .sub .down { color:#187942; font-weight:700; }
+  .next-action { margin:0 12px 12px; background:#e8f0fc; border:1px solid #b8c9df; border-radius:12px; padding:12px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:110px; padding-top:8px; }
+  .bars .b { flex:1; background:#a7c9f8; border-radius:4px 4px 0 0; position:relative; }
+  .bars .b.cur { background:#1b4f9c; }
+  .bars .b span { position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:10px; color:#4a5a73; white-space:nowrap; }
+  .bar-lbls { display:flex; gap:6px; font-size:10px; color:#64748b; }
+  .bar-lbls div { flex:1; text-align:center; }
+  .photo-cta { margin:0 12px 12px; background:#fff; border:2px solid #1769d2; border-radius:12px; padding:16px 14px; text-align:center; }
+  .photo-cta .big { display:block; width:100%; font-size:16px; padding:13px; border-radius:10px; }
+  .mode-tabs { display:flex; gap:6px; margin:0 12px 10px; }
+  .mode-tabs button { flex:1; border:1px solid #cbd7e6; background:#fff; border-radius:8px; padding:9px; font-size:13px; }
+  .mode-tabs button.on { background:#17243b; color:#fff; border-color:#17243b; font-weight:700; }
+  .destbar { margin:0 12px 12px; background:#f3f6fb; border:1px solid #d7e0ec; border-radius:10px; padding:9px 12px; font-size:13px; color:#334155; }
+  .mock-tag { position:absolute; top:8px; right:10px; background:#fef3c7; color:#92400e; font-size:11px; border-radius:999px; padding:2px 9px; z-index:40; }
+</style>
+</head>
+<body>
+
+<div class="mockbar">
+  <h1>TEPCO-app 画面見直しモック（ダミーデータ）</h1>
+  <div class="row" id="screenBtns">
+    <button data-screen="sim" class="on">① 試算画面</button>
+    <button data-screen="home">② 月次レポート・ホーム</button>
+    <button data-screen="import">③ 月次レポート・データ取込</button>
+  </div>
+  <div class="row" id="widthBtns">
+    <button data-width="phone" class="on">スマホ幅 390px</button>
+    <button data-width="ipad">iPad幅 820px</button>
+  </div>
+  <p>見直し案の反映箇所には <span style="color:#fbbf24">案◯</span> の目印が付いています。数字・施設名はすべてダミーです。</p>
+</div>
+
+<div class="stage">
+  <div class="frame phone" id="frame">
+    <div class="screen-scroll" id="scrollBox">
+
+      <!-- ================= ① 試算画面 ================= -->
+      <section class="screen active app" id="scr-sim">
+        <!-- 上の帯：1行化（案2） -->
+        <div class="topbar">
+          <span class="logo">Studio Miraie</span>
+          <span class="company">サンプル商事（株）</span>
+          <span class="spacer"></span>
+          <button class="btn report">高圧月次レポート</button>
+          <button class="btn" id="menuBtn">☰ メニュー</button>
+          <div class="menu-pop" id="menuPop" hidden>
+            <a href="#" onclick="return false">社名を変更</a>
+            <a href="#" onclick="return false">利用規約・対象範囲</a>
+            <a href="#" onclick="return false">公式初期値に戻す</a>
+            <a href="#" onclick="return false">月次単価管理<span class="note">管理者のアカウントでのみ表示されます（案2）</span></a>
+            <hr>
+            <a href="#" onclick="return false">ログアウト</a>
+          </div>
+        </div>
+
+        <div class="sim-head">
+          <h2>高圧電力料金シミュレーション <span class="badge">高圧限定・無料ベータ版</span></h2>
+          <p class="note" style="margin:2px 0 0">契約条件と使用量を入れると、3プランの料金を比べられます。</p>
+          <div class="row">
+            <!-- 使い方に統合（案4） -->
+            <span style="position:relative">
+              <button class="btn" id="howtoBtn">使い方 ▾</button>
+              <span class="menu-pop" id="howtoPop" hidden style="top:38px;left:0;right:auto">
+                <a href="#" onclick="return false">📖 マニュアルを見る</a>
+                <a href="#" onclick="return false">🎬 紹介動画を見る</a>
+              </span>
+            </span>
+            <span class="seg"><button class="on">税抜</button><button>税込</button></span>
+            <button class="btn">印刷／PDF</button>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">対象年月 <b>2027年1月</b></span>
+          <span class="chip">検針日区分 <b>月末</b></span>
+          <span class="chip">契約開始 <b>2026年4月</b></span>
+          <span class="chip">単価の出典 <b>TEPCO公表値</b></span>
+        </div>
+
+        <!-- 月次レポート連携＋保存 -->
+        <div class="linkbar">
+          <div class="row">
+            <select aria-label="施設">
+              <option>サンプル第一工場</option>
+              <option>サンプル第二倉庫</option>
+              <option>施設を選ばない</option>
+            </select>
+            <button class="btn sub-primary">この月の実績を適用</button>
+          </div>
+          <p class="note" style="margin:6px 0 0">保存状態：クラウドに保存済み（自動保存）　／　会社名・施設名を変える</p>
+        </div>
+        <details class="savebox">
+          <summary>名前を付けて保存（最大5件）</summary>
+          <p class="note">保存済み：2027年1月・現行プラン確認用　ほか</p>
+        </details>
+
+        <div class="sim-grid">
+          <div class="card" id="sec01">
+            <h3><span class="num">01</span>契約条件 <span class="spacer"></span>
+              <button class="btn small reset-inline" onclick="return false">初期値に戻す</button>
+              <button class="btn small edit-toggle">編集</button></h3>
+            <div class="fld"><label>契約電力</label><div class="val">50 kW</div></div>
+            <div class="fld"><label>契約種別</label><div class="val">高圧電力（業務用）</div></div>
+            <div class="fld" style="margin-bottom:0"><label>力率</label><div class="val">95 %</div></div>
+            <p class="note">「初期値に戻す」は編集を押したときだけ出ます（案5）</p>
+          </div>
+
+          <div class="card">
+            <h3><span class="num">02</span>使用量 <span class="spacer"></span>
+              <button class="btn small reset-inline" onclick="return false">初期値に戻す</button>
+              <button class="btn small edit-toggle">編集</button></h3>
+            <button class="btn primary" style="width:100%;margin-bottom:10px">📷 請求書から取り込む</button>
+            <div class="fld"><label>月間使用量</label><div class="val">12,340 kWh</div></div>
+            <div class="fld" style="margin-bottom:0"><label>最大需要電力</label><div class="val">48 kW</div></div>
+          </div>
+
+          <div class="card">
+            <h3><span class="num">03</span>単価 <span class="spacer"></span>
+              <button class="btn small reset-inline" onclick="return false">初期値に戻す</button>
+              <button class="btn small edit-toggle">編集</button></h3>
+            <div class="plantabs">
+              <button class="on">現行プラン</button><button>ベーシック</button><button>市場連動</button>
+            </div>
+            <!-- 動画は1つに統合（案7） -->
+            <button class="btn" style="margin-bottom:10px">🎬 プランの仕組みを動画で</button>
+            <table class="mini">
+              <tr><td>基本料金（円/kW）</td><td>1,850.00</td></tr>
+              <tr><td>電力量料金（円/kWh）</td><td>21.40</td></tr>
+              <tr><td>燃料費調整（円/kWh）</td><td>1.25</td></tr>
+              <tr><td>再エネ賦課金（円/kWh）</td><td>3.98</td></tr>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3><span class="num">04</span>現行料金</h3>
+            <div class="fld"><label>現在の月額（請求書の金額）</label><div class="val">¥512,300</div></div>
+            <p class="note" style="margin:0">比較のもとになる、今のプランの金額です。</p>
+          </div>
+        </div>
+
+        <div class="card" id="result">
+          <h3><span class="num">05</span>試算結果</h3>
+          <div class="results">
+            <div class="rcard">
+              <div class="plan">現行プラン</div>
+              <div class="monthly">¥512,300<small> ／月</small></div>
+              <table class="mini">
+                <tr><td>年額</td><td>¥6,147,600</td></tr>
+                <tr><td>円/kWh</td><td>41.52 円</td></tr>
+              </table>
+            </div>
+            <div class="rcard best">
+              <div class="plan">ベーシック <span class="badge green">最安</span></div>
+              <div class="monthly">¥486,900<small> ／月</small></div>
+              <table class="mini">
+                <tr><td>年額</td><td>¥5,842,800</td></tr>
+                <tr><td>円/kWh</td><td>39.46 円</td></tr>
+              </table>
+            </div>
+            <div class="rcard">
+              <div class="plan">市場連動</div>
+              <div class="monthly">¥498,200<small> ／月</small></div>
+              <table class="mini">
+                <tr><td>年額</td><td>¥5,978,400</td></tr>
+                <tr><td>円/kWh</td><td>40.38 円</td></tr>
+              </table>
+            </div>
+          </div>
+          <p class="note">結果カードの表からは「月額」の行を外し、大きな数字と重ならないようにしました（案6）。</p>
+          <button class="btn primary">詳細サマリーを見る</button>
+        </div>
+
+        <!-- 結果の固定帯：スマホのみ表示（案1） -->
+        <a class="result-band" href="#result" onclick="document.getElementById('result').scrollIntoView({behavior:'smooth'});return false;">
+          <span>最安 ベーシック <b>¥486,900</b>/月</span>
+          <span class="go">結果を見る ▾</span>
+        </a>
+      </section>
+
+      <!-- ================= ② 月次レポート・ホーム ================= -->
+      <section class="screen app" id="scr-home">
+        <div class="sub-header">
+          <div class="row">
+            <h2>高圧月次レポート</h2>
+            <span class="badge green">申込済み</span>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn small">メインアプリに戻る</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <span class="fac">施設：<b>サンプル第一工場</b></span>
+            <span class="note">直近月：2026年12月</span>
+          </div>
+          <nav class="tabs">
+            <button class="on">ホーム</button><button>要因分解</button><button>着地予測</button><button>契約の見直し</button><button>データ取込</button><button>1枚サマリー</button>
+          </nav>
+        </div>
+        <p class="note" style="margin:10px 12px 8px">スマホではヘッダーを固定せず、タブは横スクロール1行です（案3）。タブ名と同じ見出しの繰り返しは置いていません（案8）。</p>
+
+        <!-- 数字を先に（案3） -->
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">今月の請求額（12月）</div><div class="num">¥486,900</div><div class="sub">前月比 <span class="down">−4.9%</span></div></div>
+          <div class="kpi"><div class="lbl">使用量</div><div class="num">12,340 <small style="font-size:12px">kWh</small></div><div class="sub">前月比 −2.1%</div></div>
+          <div class="kpi"><div class="lbl">契約電力</div><div class="num">50 <small style="font-size:12px">kW</small></div><div class="sub">最大需要 48 kW</div></div>
+          <div class="kpi"><div class="lbl">円/kWh</div><div class="num">39.46 <small style="font-size:12px">円</small></div><div class="sub">前月比 −0.8 円</div></div>
+        </div>
+
+        <div style="margin:0 12px 10px"><button class="btn small">🎬 この画面の動画</button></div>
+
+        <!-- 次にやること -->
+        <div class="next-action">
+          <div style="flex:1;min-width:200px"><b>次にやること：</b>2027年1月分の請求書を取り込んでください。</div>
+          <button class="btn sub-primary" onclick="showScreen('import')">データ取込へ</button>
+        </div>
+
+        <!-- グラフ -->
+        <div class="card" style="margin-top:0">
+          <h3>月別の請求額</h3>
+          <div class="bars">
+            <div class="b" style="height:55%"><span>¥452k</span></div>
+            <div class="b" style="height:62%"><span>¥471k</span></div>
+            <div class="b" style="height:70%"><span>¥498k</span></div>
+            <div class="b" style="height:78%"><span>¥512k</span></div>
+            <div class="b" style="height:66%"><span>¥480k</span></div>
+            <div class="b cur" style="height:68%"><span>¥487k</span></div>
+          </div>
+          <div class="bar-lbls"><div>7月</div><div>8月</div><div>9月</div><div>10月</div><div>11月</div><div>12月</div></div>
+        </div>
+
+        <!-- 申込パネルは小さく後ろへ／CM動画は申込済みで非表示（案3） -->
+        <div class="card">
+          <h3 style="font-size:13px">プランのご案内</h3>
+          <p class="note" style="margin:0 0 8px">ご利用中のプラン：Standard（1施設）</p>
+          <button class="btn small">プラン内容を見る</button>
+          <p class="note" style="margin:8px 0 0">※ 申込済みのため、CM動画は表示していません（案3）。未申込の場合は申込パネルの後に CM 動画が入ります。</p>
+        </div>
+      </section>
+
+      <!-- ================= ③ 月次レポート・データ取込 ================= -->
+      <section class="screen app" id="scr-import">
+        <div class="sub-header">
+          <div class="row">
+            <h2>高圧月次レポート</h2>
+            <span class="badge green">申込済み</span>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn small">メインアプリに戻る</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <span class="fac">施設：<b>サンプル第一工場</b></span>
+            <span class="note">直近月：2026年12月</span>
+          </div>
+          <nav class="tabs">
+            <button>ホーム</button><button>要因分解</button><button>着地予測</button><button>契約の見直し</button><button class="on">データ取込</button><button>1枚サマリー</button>
+          </nav>
+        </div>
+
+        <!-- 取込先は表示のみ（案10） -->
+        <div class="destbar" style="margin-top:12px">取込先：<b>サンプル第一工場</b>（施設の切り替えは上のヘッダーから）</div>
+
+        <!-- 写真ボタンを一番目立つ入口に（PR #151） -->
+        <div class="photo-cta">
+          <button class="btn primary big">📷 請求書の写真から読み取る</button>
+          <p class="note" style="margin:8px 0 0">撮るか、写真を選ぶだけで数字を読み取ります。写真は保存されません。スマホではこの画面を開くと、まず写真の入口が出ます。</p>
+        </div>
+
+        <div class="mode-tabs">
+          <button class="on">1か月分を手入力</button>
+          <button>CSVでまとめて取込</button>
+        </div>
+
+        <div class="card">
+          <h3>2027年1月分の入力 <span class="badge warn">写真から読み取り済み・要確認</span></h3>
+          <div class="fld"><label>対象月</label><div class="val">2027年1月</div></div>
+          <div class="fld"><label>契約電力（kW）</label><div class="val">50</div></div>
+          <div class="fld"><label>月間使用量（kWh） <span class="badge warn">⚠ 要確認</span></label><div class="val" style="border-color:#f59e0b;background:#fffbeb">12,340</div></div>
+          <div class="fld"><label>最大需要電力（kW）</label><div class="val">48</div></div>
+          <div class="fld" style="margin-bottom:0"><label>請求額（円）</label><div class="val">486,900</div></div>
+          <p class="note">「⚠ 要確認」の印と確定ボタンの名前は、試算画面の「請求書から取り込む」とそろえています。</p>
+          <button class="btn primary" style="width:100%">この内容で確定する</button>
+        </div>
+
+        <div class="card" style="background:#f3f8ff;border-color:#bfdbfe">
+          <p style="margin:0;font-size:13px">この請求書の施設が未登録でした。<button class="btn small primary" style="margin-left:6px">新しい施設として登録</button></p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  var frame = document.getElementById('frame');
+  function showScreen(name){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById('scr-' + name).classList.add('active');
+    document.querySelectorAll('#screenBtns button').forEach(function(b){ b.classList.toggle('on', b.dataset.screen === name); });
+    document.getElementById('scrollBox').scrollTop = 0;
+  }
+  document.querySelectorAll('#screenBtns button').forEach(function(b){
+    b.addEventListener('click', function(){ showScreen(b.dataset.screen); });
+  });
+  document.querySelectorAll('#widthBtns button').forEach(function(b){
+    b.addEventListener('click', function(){
+      frame.classList.toggle('phone', b.dataset.width === 'phone');
+      frame.classList.toggle('ipad', b.dataset.width === 'ipad');
+      document.querySelectorAll('#widthBtns button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    });
+  });
+  // メニュー／使い方ポップオーバー
+  function pop(btnId, popId){
+    var btn = document.getElementById(btnId), p = document.getElementById(popId);
+    btn.addEventListener('click', function(e){ e.stopPropagation(); p.hidden = !p.hidden; });
+    document.addEventListener('click', function(e){ if (!p.contains(e.target)) p.hidden = true; });
+  }
+  pop('menuBtn','menuPop'); pop('howtoBtn','howtoPop');
+  // 編集ボタンで「初期値に戻す」を出し入れ（案5）
+  document.querySelectorAll('.edit-toggle').forEach(function(b){
+    b.addEventListener('click', function(){
+      var card = b.closest('.card');
+      card.classList.toggle('editing');
+      b.textContent = card.classList.contains('editing') ? '編集を終える' : '編集';
+    });
+  });
+</script>
+</body>
+</html>
